@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hunt the Code</title>
+    <!-- Simple SEO and Meta Tags -->
+    <meta name="description" content="A simple, daily riddle challenge.">
+    <!-- Font Imports -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Background Colors */
+            --bg-base: #0f1115;               /* Absolute background */
+            --bg-surface: #1e2128;            /* Cards / primary panels */
+            --bg-surface-elevated: #2a2e38;   /* Hovers, secondary panels */
+
+            /* Accent Colors */
+            --accent-primary: #8a2be2;        /* Sleek purple */
+            --accent-secondary: #00d2ff;      /* Crisp cyan */
+            --accent-gradient: linear-gradient(135deg, #8a2be2 0%, #00d2ff 100%);
+
+            /* Text Colors */
+            --text-primary: #ffffff;          /* Primary text / Headers */
+            --text-secondary: #a0aabf;        /* Paragraphs / Sub-headers */
+            --text-tertiary: #6b7280;         /* Disabled text / Meta info */
+
+            /* Borders */
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-focus: rgba(138, 43, 226, 0.5);
+
+            /* Status Colors */
+            --status-error: #ff4757;
+            --status-success: #2ed573;
+            --status-warning: #ffa502;
+
+            /* Fonts */
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+            --font-display: 'Orbitron', 'Inter', sans-serif;
+
+            /* Shadows & Glows */
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            --shadow-glow: 0 0 20px rgba(138, 43, 226, 0.2);
+        }
+        
+        body, html {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            
+            /* Subtle modern tech pattern */
+            background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
+            background-size: 30px 30px;
+            
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        * { box-sizing: border-box; }
+
+        .card {
+            background: var(--bg-surface);
+            padding: 2.5rem 3rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-md), var(--shadow-glow);
+            position: relative;
+            overflow: hidden;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; 
+            width: 100%; height: 3px;
+            background: var(--accent-gradient);
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .brand-title {
+            font-family: var(--font-display);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            margin-top: 0;
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        #riddle-text {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            min-height: 5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 14px 18px;
+            font-size: 1.1rem;
+            font-family: var(--font-mono); /* Gives it that raw tech feel */
+            outline: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.15);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .primary-btn {
+            width: 100%;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            letter-spacing: 1px;
+        }
+
+        .primary-btn:hover:not(:disabled) {
+            background: #9d4edd;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(138, 43, 226, 0.3);
+        }
+
+        .primary-btn:disabled {
+            background: var(--bg-surface-elevated);
+            color: var(--text-tertiary);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #message {
+            margin-top: 1.25rem;
+            font-weight: 600;
+            min-height: 1.5rem;
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+            font-family: var(--font-mono);
+        }
+
+        .correct { color: var(--status-success); }
+        .wrong { color: var(--status-error); }
+
+        /* Subtle shake animation for wrong answers */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .shake {
+            animation: shake 0.4s;
+        }
+
+        /* Screen flashes */
+        body.flash-red {
+            animation: flashRed 0.5s ease-out;
+        }
+        body.flash-green {
+            animation: flashGreen 0.5s ease-out;
+        }
+        @keyframes flashRed {
+            0% { background-color: rgba(255, 71, 87, 0.3); }
+            100% { background-color: var(--bg-base); }
+        }
+        @keyframes flashGreen {
+            0% { background-color: rgba(46, 213, 115, 0.3); }
+            100% { background-color: var(--bg-base); }
+        }
+
+        /* Big symbol display */
+        #symbol-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            font-size: 8rem;
+            font-weight: bold;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: var(--font-sans);
+        }
+        #symbol-overlay.show.correct {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            color: var(--status-success);
+            text-shadow: 0 0 20px rgba(46, 213, 115, 0.5);
+        }
+        #symbol-overlay.show.wrong {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            color: var(--status-error);
+            text-shadow: 0 0 20px rgba(255, 71, 87, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div id="symbol-overlay"></div>
+    <div class="card" id="quiz-container">
+        <h1 class="brand-title">Hunt the Code</h1>
+        <div id="riddle-text">Summoning the enigma...</div>
+        
+        <div class="input-group">
+            <input type="text" id="answer-input" placeholder="What am I?" autocomplete="off" spellcheck="false">
+        </div>
+        
+        <button onclick="checkAnswer()" id="submit-btn" class="primary-btn">Submit Answer</button>
+        
+        <div id="message"></div>
+    </div>
+
+    <script>
+        // Array of 20 riddles, each with its own answers
+        const riddlesData = [
+            { text: "I speak without a mouth and hear without ears. I have no body, but I come alive with wind.", answers: ["echo", "an echo"] },
+            { text: "I am not alive, but I grow. I don't have lungs, but I need air. Water is my doom.", answers: ["fire", "a fire", "flame"] },
+            { text: "I pass before the sun, yet make no shadow. You can hear me, but you cannot see me.", answers: ["wind", "the wind"] },
+            { text: "I have keys but open no locks. I have space but no room. You can enter, but cannot go outside.", answers: ["keyboard", "a keyboard"] },
+            { text: "If you have me, you want to share me. If you share me, you haven't kept me.", answers: ["secret", "a secret"] },
+            { text: "I have a head and a tail, but no body. I have no legs, but I pass from hand to hand.", answers: ["coin", "a coin"] },
+            { text: "I have cities but no houses, mountains but no trees, and water but no fish.", answers: ["map", "a map"] },
+            { text: "I have hands but cannot hold a thing. I have a face but cannot smile.", answers: ["clock", "a clock"] },
+            { text: "I look at you, you look at me. I raise my right hand, you raise your left.", answers: ["mirror", "a mirror"] },
+            { text: "Only one color, but not one size. Stuck at the bottom, yet easily flies.", answers: ["shadow", "a shadow", "shadows"] },
+            { text: "I become wetter the more I dry. I have no life, yet I am often found in the bath.", answers: ["towel", "a towel"] },
+            { text: "I am so fragile that simply saying my name out loud will instantly break me.", answers: ["silence"] },
+            { text: "I am easy to make, and easy to break. But holding me for a long time takes great strength.", answers: ["promise", "a promise", "promises"] },
+            { text: "The more of me you take, the more you leave behind. I show exactly where you have been.", answers: ["footsteps", "steps", "footstep", "step"] },
+            { text: "I fly without wings, I cannot be stopped. I heal all wounds but bring all to an end.", answers: ["time"] },
+            { text: "I have a mouth but cannot speak. I have a bed but cannot sleep. I run but never walk.", answers: ["river", "a river"] },
+            { text: "It belongs entirely to you, but your friends and family use it much more often than you do.", answers: ["name", "my name", "your name", "a name"] },
+            { text: "I am full of holes, top to bottom and side to side, but I can still hold a lot of water.", answers: ["sponge", "a sponge"] },
+            { text: "I am light as a feather, yet even the strongest person in the world can't hold me for five minutes.", answers: ["breath", "my breath", "your breath"] },
+            { text: "I am tall when I am young, and I am short when I am old. I glow with life but die with a breeze.", answers: ["candle", "a candle"] }
+        ];
+
+        let currentRiddle = null;
+
+        let penaltyEndTime = localStorage.getItem('penaltyEndTime');
+        let penaltyInterval;
+
+        function applyPenalty(durationMs) {
+            const submitBtn = document.getElementById('submit-btn');
+            if (submitBtn && submitBtn.textContent === "Solved!") return;
+
+            const newPenaltyEndTime = Date.now() + durationMs;
+            
+            // Only update if the new penalty is longer than the current remaining penalty
+            if (!penaltyEndTime || newPenaltyEndTime > penaltyEndTime) {
+                localStorage.setItem('penaltyEndTime', newPenaltyEndTime);
+                penaltyEndTime = newPenaltyEndTime;
+            }
+
+            if (updatePenaltyTimer()) {
+                clearInterval(penaltyInterval);
+                penaltyInterval = setInterval(() => {
+                    if (!updatePenaltyTimer()) clearInterval(penaltyInterval);
+                }, 1000);
+            }
+        }
+
+        function updatePenaltyTimer() {
+            const now = Date.now();
+            if (penaltyEndTime && now < penaltyEndTime) {
+                const remaining = Math.ceil((penaltyEndTime - now) / 1000);
+                document.getElementById('submit-btn').disabled = true;
+                document.getElementById('answer-input').disabled = true;
+                const messageEl = document.getElementById('message');
+                
+                if (remaining > 5) {
+                    messageEl.textContent = `Tab switching detected! Ban active: ${remaining}s`;
+                } else {
+                    messageEl.textContent = `Penalty active. Try again in ${remaining}s...`;
+                }
+                
+                messageEl.className = "wrong";
+                return true;
+            } else {
+                if (penaltyEndTime) {
+                    localStorage.removeItem('penaltyEndTime');
+                    penaltyEndTime = null;
+                }
+                const submitBtn = document.getElementById('submit-btn');
+                const inputField = document.getElementById('answer-input');
+                if (submitBtn.textContent !== "Solved!") {
+                    submitBtn.disabled = false;
+                    inputField.disabled = false;
+                    const messageEl = document.getElementById('message');
+                    if (messageEl.textContent.includes("Penalty") || messageEl.textContent.includes("Ban active")) {
+                        messageEl.textContent = "";
+                        messageEl.className = "";
+                    }
+                }
+                return false;
+            }
+        }
+
+        function init() {
+            // Anti-cheat: tab switching or app switching
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) {
+                    applyPenalty(120000); // 2 minutes
+                }
+            });
+
+            window.addEventListener("blur", () => {
+                applyPenalty(120000); // 2 minutes
+            });
+
+            // Check penalty right away
+            if (updatePenaltyTimer()) {
+                penaltyInterval = setInterval(() => {
+                    if (!updatePenaltyTimer()) clearInterval(penaltyInterval);
+                }, 1000);
+            }
+
+            // Pick a random riddle on page load
+            const randomIndex = Math.floor(Math.random() * riddlesData.length);
+            currentRiddle = riddlesData[randomIndex];
+            
+            document.getElementById('riddle-text').textContent = `"${currentRiddle.text}"`;
+            
+            // Allow ENTER key submission
+            document.getElementById('answer-input').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+            
+            // Focus output on load (not on mobile to avoid keyboard popup)
+            if(window.innerWidth > 768) {
+                document.getElementById('answer-input').focus();
+            }
+        }
+
+        function checkAnswer() {
+            const inputField = document.getElementById('answer-input');
+            const inputVal = inputField.value.trim().toLowerCase();
+            const messageEl = document.getElementById('message');
+            const container = document.getElementById('quiz-container');
+
+            // Reset classes
+            container.classList.remove('shake');
+            // Trigger reflow to restart animation
+            void container.offsetWidth;
+
+            if (inputVal === '') {
+                messageEl.textContent = "Please enter an answer.";
+                messageEl.className = "";
+                container.classList.add('shake');
+                return;
+            }
+
+            // Check if input contains any of the valid answers for the current riddle
+            const isCorrect = currentRiddle.answers.some(ans => {
+                // simple word boundary match
+                const regex = new RegExp(`\\b${ans}\\b`, 'i');
+                return regex.test(inputVal) || inputVal.includes(ans.replace('a ', ''));
+            });
+
+            if (isCorrect) {
+                // Show green flash and Tick
+                document.body.classList.remove('flash-red', 'flash-green');
+                void document.body.offsetWidth; // trigger reflow
+                document.body.classList.add('flash-green');
+
+                const symbolEl = document.getElementById('symbol-overlay');
+                symbolEl.textContent = "✓";
+                symbolEl.className = "show correct";
+
+                document.getElementById('submit-btn').style.backgroundColor = 'var(--status-success)';
+                document.getElementById('submit-btn').textContent = "Solved!";
+                document.getElementById('submit-btn').disabled = true;
+                inputField.disabled = true;
+                messageEl.className = "correct";
+                messageEl.textContent = ""; // Clear text temporarily
+
+                setTimeout(() => {
+                    symbolEl.className = "";
+                    messageEl.innerHTML = "Correct! Password: <strong>ontoround2</strong>";
+                }, 1000);
+
+            } else {
+                // Show red flash and X
+                document.body.classList.remove('flash-red', 'flash-green');
+                void document.body.offsetWidth; // trigger reflow
+                document.body.classList.add('flash-red');
+
+                const symbolEl = document.getElementById('symbol-overlay');
+                symbolEl.textContent = "✗";
+                symbolEl.className = "show wrong";
+                
+                container.classList.add('shake');
+                inputField.value = "";
+                inputField.disabled = true;
+                document.getElementById('submit-btn').disabled = true;
+                messageEl.textContent = "";
+
+                setTimeout(() => {
+                    symbolEl.className = "";
+                    applyPenalty(5000); // 5 sec penalty for a wrong answer
+                }, 1000);
+            }
+        }
+
+        // Initialize setup
+        window.onload = init;
+    </script>
+</body>
+</html>
