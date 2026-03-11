@@ -291,9 +291,37 @@
         let currentRiddle = null;
 
         let penaltyEndTime = localStorage.getItem('penaltyEndTime');
+        if (penaltyEndTime) penaltyEndTime = parseInt(penaltyEndTime, 10);
+        
         let penaltyInterval;
+        let penaltyReason = localStorage.getItem('penaltyReason') || 'tab';
+        
+        let wrongCount = parseInt(localStorage.getItem('wrongAnswersCount') || '0', 10);
 
-        function applyPenalty(durationMs) {
+        function generateAccessCode() {
+            // 1. Generate the 6-character random payload
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let payload = '';
+            for (let i = 0; i < 6; i++) {
+                payload += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+
+            // 2. Calculate the ASCII checksum signature mathematically
+            let sum = 0;
+            for (let i = 0; i < payload.length; i++) {
+                sum += payload.charCodeAt(i);
+            }
+            
+            // Character 1: A reproducible letter from A-Z
+            const signatureLetter = String.fromCharCode(65 + (sum % 26)); 
+            // Character 2: A reproducible number from 0-9
+            const signatureDigit = (sum % 10).toString(); 
+
+            // 3. Assemble and return the final valid token
+            return `HTC-${payload}-${signatureLetter}${signatureDigit}`;
+        }
+
+        function applyPenalty(durationMs, reason = 'tab') {
             const submitBtn = document.getElementById('submit-btn');
             if (submitBtn && submitBtn.textContent === "Solved!") return;
 
@@ -302,7 +330,9 @@
             // Only update if the new penalty is longer than the current remaining penalty
             if (!penaltyEndTime || newPenaltyEndTime > penaltyEndTime) {
                 localStorage.setItem('penaltyEndTime', newPenaltyEndTime);
+                localStorage.setItem('penaltyReason', reason);
                 penaltyEndTime = newPenaltyEndTime;
+                penaltyReason = reason;
             }
 
             if (updatePenaltyTimer()) {
@@ -321,10 +351,10 @@
                 document.getElementById('answer-input').disabled = true;
                 const messageEl = document.getElementById('message');
                 
-                if (remaining > 5) {
+                if (penaltyReason === 'tab') {
                     messageEl.textContent = `Tab switching detected! Ban active: ${remaining}s`;
                 } else {
-                    messageEl.textContent = `Penalty active. Try again in ${remaining}s...`;
+                    messageEl.textContent = `Incorrect! Penalty active for ${remaining}s...`;
                 }
                 
                 messageEl.className = "wrong";
@@ -332,6 +362,7 @@
             } else {
                 if (penaltyEndTime) {
                     localStorage.removeItem('penaltyEndTime');
+                    localStorage.removeItem('penaltyReason');
                     penaltyEndTime = null;
                 }
                 const submitBtn = document.getElementById('submit-btn');
@@ -340,7 +371,8 @@
                     submitBtn.disabled = false;
                     inputField.disabled = false;
                     const messageEl = document.getElementById('message');
-                    if (messageEl.textContent.includes("Penalty") || messageEl.textContent.includes("Ban active")) {
+                    // Ensure we don't wipe out the success message
+                    if (messageEl.className === "wrong") {
                         messageEl.textContent = "";
                         messageEl.className = "";
                     }
@@ -350,15 +382,20 @@
         }
 
         function init() {
+            let isUnloading = false;
+            window.addEventListener('beforeunload', () => { isUnloading = true; });
+
             // Anti-cheat: tab switching or app switching
             document.addEventListener("visibilitychange", () => {
-                if (document.hidden) {
-                    applyPenalty(120000); // 2 minutes
+                if (document.hidden && !isUnloading) {
+                    applyPenalty(120000, 'tab'); // 2 minutes
                 }
             });
 
             window.addEventListener("blur", () => {
-                applyPenalty(120000); // 2 minutes
+                if (!isUnloading) {
+                    applyPenalty(120000, 'tab'); // 2 minutes
+                }
             });
 
             // Check penalty right away
@@ -368,9 +405,17 @@
                 }, 1000);
             }
 
-            // Pick a random riddle on page load
-            const randomIndex = Math.floor(Math.random() * riddlesData.length);
-            currentRiddle = riddlesData[randomIndex];
+            // Pick a random riddle on page load or from existing session
+            let savedRiddleIndex = localStorage.getItem('riddleIndex');
+            let riddleIndex;
+            if (savedRiddleIndex !== null && savedRiddleIndex < riddlesData.length) {
+                riddleIndex = parseInt(savedRiddleIndex, 10);
+            } else {
+                riddleIndex = Math.floor(Math.random() * riddlesData.length);
+                localStorage.setItem('riddleIndex', riddleIndex);
+            }
+            
+            currentRiddle = riddlesData[riddleIndex];
             
             document.getElementById('riddle-text').textContent = `"${currentRiddle.text}"`;
             
@@ -429,9 +474,11 @@
                 messageEl.className = "correct";
                 messageEl.textContent = ""; // Clear text temporarily
 
+                const newPassword = generateAccessCode();
+
                 setTimeout(() => {
                     symbolEl.className = "";
-                    messageEl.innerHTML = "Correct! Password: <strong>ontoround2</strong>";
+                    messageEl.innerHTML = `Correct! Password: <br><strong>${newPassword}</strong>`;
                 }, 1000);
 
             } else {
@@ -450,9 +497,14 @@
                 document.getElementById('submit-btn').disabled = true;
                 messageEl.textContent = "";
 
+                // Increment wrong count and apply penalty
+                wrongCount++;
+                localStorage.setItem('wrongAnswersCount', wrongCount);
+                const penaltyTimeMs = wrongCount * 5000;
+
                 setTimeout(() => {
                     symbolEl.className = "";
-                    applyPenalty(5000); // 5 sec penalty for a wrong answer
+                    applyPenalty(penaltyTimeMs, 'wrong');
                 }, 1000);
             }
         }
